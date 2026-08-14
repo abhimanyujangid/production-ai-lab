@@ -1,0 +1,16 @@
+Acme Search — Product FAQ
+
+What is Acme Search?
+Acme Search is an internal document Q&A product. Employees upload policy PDFs and ask questions in Slack. Answers must include citations to the source document.
+
+How does retrieval work?
+Questions are embedded with text-embedding-3-small. We retrieve the top 20 chunks by cosine similarity, then rerank to 5 with a cross-encoder before calling the LLM.
+
+What is the maximum file size?
+The upload limit is 50 MB per PDF. Files larger than 50 MB are rejected with error code FILE_TOO_LARGE. A 10,000-page PDF must be processed in streaming batches of 20 pages.
+
+Who owns the data?
+Uploaded documents stay in the customer's S3 bucket. Vectors are stored in the customer's PostgreSQL database with pgvector. Acme does not train models on customer text.
+
+How do we handle unknown answers?
+If retrieved chunks do not contain enough evidence, the assistant must say it does not know instead of guessing. This is a grounding rule, not a style preference.
