@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as loadEnv } from "dotenv";
-import type { OpenAiConfig } from "./types.js";
+import type { GeminiConfig } from "./types.js";
 
 export const projectRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const dataDir = join(projectRoot, "data");
@@ -11,15 +11,15 @@ loadEnv({ path: join(projectRoot, ".env") });
 function requiredEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
-    throw new Error(`Missing ${name}. Copy .env.example to .env and set your key.`);
+    throw new Error(`Missing ${name}. Copy .env.example to .env and set your AI Studio key.`);
   }
   return value;
 }
 
-export function loadOpenAiConfig(): OpenAiConfig {
+export function loadGeminiConfig(): GeminiConfig {
   return {
-    apiKey: requiredEnv("OPENAI_API_KEY"),
-    embeddingModel: process.env.OPENAI_EMBEDDING_MODEL ?? "text-embedding-3-small",
-    chatModel: process.env.OPENAI_CHAT_MODEL ?? "gpt-4o-mini",
+    apiKey: requiredEnv("GEMINI_API_KEY"),
+    embeddingModel: process.env.GEMINI_EMBEDDING_MODEL ?? "gemini-embedding-001",
+    chatModel: process.env.GEMINI_CHAT_MODEL ?? "gemini-2.5-flash",
   };
 }

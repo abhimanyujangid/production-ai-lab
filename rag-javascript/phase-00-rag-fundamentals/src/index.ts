@@ -1,6 +1,6 @@
 import { ingestTxtFiles } from "./ingest.js";
-import { generateAnswer, embedTexts } from "./openai.js";
-import { loadOpenAiConfig } from "./config.js";
+import { generateAnswer, embedTexts } from "./gemini.js";
+import { loadGeminiConfig } from "./config.js";
 import { InMemoryVectorStore } from "./store.js";
 
 const DEFAULT_TOP_K = 3;
@@ -12,7 +12,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const config = loadOpenAiConfig();
+  const config = loadGeminiConfig();
   const store = new InMemoryVectorStore();
 
   console.log("\n=== INGESTION (offline) ===");
@@ -23,6 +23,7 @@ async function main(): Promise<void> {
     [question],
     config,
     "embed user question for retrieval",
+    "RETRIEVAL_QUERY",
   );
   if (!queryEmbedding) {
     throw new Error("Failed to embed question");

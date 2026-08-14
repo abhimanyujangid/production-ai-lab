@@ -34,7 +34,7 @@ A numeric fingerprint of meaning. An embedding model takes text and returns a li
 
 ### What is a vector?
 
-The actual array of numbers: `[0.02, -0.18, 0.73, ...]`. Dimension count is a property of the embedding model (for example 1536). All later "search" is math over these arrays — usually cosine similarity.
+The actual array of numbers: `[0.02, -0.18, 0.73, ...]`. Dimension count is a property of the embedding model (Gemini `gemini-embedding-001` is 3072 by default). All later "search" is math over these arrays — usually cosine similarity.
 
 ### What is semantic search?
 
@@ -46,7 +46,7 @@ Storage plus nearest-neighbor search over embeddings. In production that is pgve
 
 ### What happens during ingestion?
 
-Offline path. Documents are parsed, cleaned, split into chunks, each chunk is embedded, and vectors are stored with metadata (source file, chunk id). After this, you can answer questions without re-reading the raw files. In this phase: `.txt` → fixed-size chunk → OpenAI embeddings → RAM.
+Offline path. Documents are parsed, cleaned, split into chunks, each chunk is embedded, and vectors are stored with metadata (source file, chunk id). After this, you can answer questions without re-reading the raw files. In this phase: `.txt` → fixed-size chunk → Gemini embeddings → RAM.
 
 ### What happens during querying?
 
@@ -72,7 +72,7 @@ Run:
 
 ```bash
 cd rag-javascript/phase-00-rag-fundamentals
-cp .env.example .env   # set OPENAI_API_KEY
+cp .env.example .env   # set GEMINI_API_KEY from https://aistudio.google.com/apikey
 npm install
 npm start -- "How many vacation days do Acme employees get?"
 ```
@@ -85,7 +85,7 @@ TXT files → chunk → embedding → vector DB → question → retrieve → LL
 
 Notes:
 
-- No LangChain. `fetch` talks to OpenAI directly.
+- No LangChain. `fetch` talks to the Gemini API (Google AI Studio) directly.
 - Chunking is fixed-size (400 chars, 50 overlap) in `src/chunk.ts`.
 - Vector DB is `InMemoryVectorStore` + cosine similarity in `src/store.ts`.
 - Every HTTP call is wrapped by `loggedFetch` in `src/http.ts` (URL, purpose, payload bytes, status).
@@ -95,15 +95,15 @@ Notes:
 
 | Step | API / destination | Why this call exists | What is sent | What comes back |
 | ---- | ----------------- | -------------------- | ------------ | --------------- |
-| 1 | `POST https://api.openai.com/v1/embeddings` | Turn each document chunk into a vector so we can search by meaning later | `{ model, input: string[] }` — chunk texts | One embedding vector per chunk |
-| 2 | `POST https://api.openai.com/v1/embeddings` | Turn the user question into the same vector space as the chunks | `{ model, input: [question] }` | One query embedding |
-| 3 | `POST https://api.openai.com/v1/chat/completions` | Generate an answer using only the retrieved chunks as evidence | System + user messages with context and question | Grounded answer text |
+| 1 | `POST .../models/gemini-embedding-001:batchEmbedContents` | Turn each document chunk into a vector so we can search by meaning later | Chunk texts with `taskType: RETRIEVAL_DOCUMENT` | One embedding vector per chunk |
+| 2 | `POST .../models/gemini-embedding-001:batchEmbedContents` | Turn the user question into the same vector space as the chunks | Question text with `taskType: RETRIEVAL_QUERY` | One query embedding |
+| 3 | `POST .../models/gemini-2.5-flash:generateContent` | Generate an answer using only the retrieved chunks as evidence | System instruction + user context and question | Grounded answer text |
 
 There is no HTTP call for retrieval. Nearest-neighbor search is local cosine over the in-memory array.
 
 ### What I refused to hide behind a framework
 
-Chunking, cosine similarity, top-K selection, the embedding HTTP body, and the chat prompt are all written in this folder. OpenAI is used as a remote model API, not as a RAG framework.
+Chunking, cosine similarity, top-K selection, the embedding HTTP body, and the chat prompt are all written in this folder. Gemini is used as a remote model API, not as a RAG framework.
 
 ---
 

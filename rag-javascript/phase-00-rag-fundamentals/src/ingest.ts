@@ -2,13 +2,13 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chunkText } from "./chunk.js";
 import { dataDir } from "./config.js";
-import { embedChunks } from "./openai.js";
+import { embedChunks } from "./gemini.js";
 import type { InMemoryVectorStore } from "./store.js";
-import type { OpenAiConfig } from "./types.js";
+import type { GeminiConfig } from "./types.js";
 
 export async function ingestTxtFiles(
   store: InMemoryVectorStore,
-  config: OpenAiConfig,
+  config: GeminiConfig,
 ): Promise<void> {
   const names = (await readdir(dataDir)).filter((name) => name.endsWith(".txt"));
   if (names.length === 0) {

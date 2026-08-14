@@ -12,8 +12,10 @@ export interface ScoredChunk extends EmbeddedChunk {
   score: number;
 }
 
-export interface OpenAiConfig {
+export interface GeminiConfig {
   apiKey: string;
   embeddingModel: string;
   chatModel: string;
 }
+
+export type EmbeddingTask = "RETRIEVAL_DOCUMENT" | "RETRIEVAL_QUERY";
