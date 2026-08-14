@@ -1,0 +1,13 @@
+Acme Labs Employee Handbook
+
+Vacation
+Full-time employees receive 20 days of paid vacation per year. Vacation accrues monthly. Unused vacation may roll over up to 5 days into the next calendar year. Requests should be submitted at least two weeks in advance through the HR portal.
+
+Remote work
+Acme Labs is remote-first. Employees may work from anywhere in India. Core collaboration hours are 11:00 to 16:00 IST. Laptops and a home-office stipend of 15,000 INR per year are provided.
+
+Parental leave
+Primary caregivers receive 16 weeks of paid leave. Secondary caregivers receive 4 weeks of paid leave. Leave can start up to 2 weeks before the expected date of birth or adoption.
+
+On-call
+Engineers on the production rotation are on-call one week every eight weeks. On-call hours are compensated at 1.5x the hourly equivalent of base salary for any incident work after 21:00 IST.
